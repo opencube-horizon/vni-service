@@ -5,8 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	_ "github.com/mattn/go-sqlite3"
 	"time"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
 var ErrVNINotFound = errors.New("VNI not found")
@@ -14,7 +15,7 @@ var ErrNoFreeVNI = errors.New("no free VNI available")
 var ErrVNIInUse = errors.New("VNI still in use")
 
 func open(filePath *string) (db *sql.DB, err error) {
-	db, err = sql.Open("sqlite3_with_extensions", *filePath)
+	db, err = sql.Open("sqlite3_with_extensions", fmt.Sprintf("file:%s?mode=rwc", *filePath))
 	return db, err
 }
 
