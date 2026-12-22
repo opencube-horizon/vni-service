@@ -15,6 +15,9 @@ var shouldLog bool
 var DBFilePath *string
 
 func StartServer(filePath *string, _shouldLog bool, port int, _vniMin int, _vniMax int) error {
+	var err error
+	var db *sql.DB
+
 	shouldLog = _shouldLog
 	vniMin = _vniMin
 	vniMax = _vniMax
@@ -25,20 +28,20 @@ func StartServer(filePath *string, _shouldLog bool, port int, _vniMin int, _vniM
 		},
 	})
 
-	db, err := open(DBFilePath)
+	db, err = open(DBFilePath)
 	if err != nil {
-		slog.Error("Error opening db", "err", err.Error())
+		slog.Error("Error opening db", "err", err.Error(), "DBFilePath", *DBFilePath)
 		return err
 	}
 
 	err = Init(db)
 	if err != nil {
-		slog.Error("Error initializing DB", "err", err)
+		slog.Error("Error initializing DB", "err", err, "DBFilePath", *DBFilePath)
 		return err
 	}
 	err = db.Close()
 	if err != nil {
-		slog.Error("Error closing DB", "err", err)
+		slog.Error("Error closing DB", "err", err, "DBFilePath", *DBFilePath)
 		return err
 	}
 
