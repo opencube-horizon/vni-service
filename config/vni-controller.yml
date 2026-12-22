@@ -5,6 +5,11 @@ metadata:
   namespace: vni-management
 spec:
   resources:
+    - apiVersion: v1
+      resource: pods
+      annotationSelector:
+        matchExpressions:
+          - {key: vni, operator: Exists}
     - apiVersion: apps/v1
       resource: deployments
       annotationSelector:
