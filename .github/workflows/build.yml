@@ -4,7 +4,15 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    # Only trigger on changes touching files listed below
+    # Note: not evaluated for tag pushes, so tags/releases always run
+    paths: &code
+      - 'src/**'
+      - Containerfile
+      - .github/workflows/build.yml
+  # *code refers to yaml-list named with &code above
   pull_request:
+    paths: *code
   workflow_dispatch:
 
 concurrency:
