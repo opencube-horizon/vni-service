@@ -1,0 +1,52 @@
+name: Build container
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check build
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only run builder target, which includes building the VNI endpoint
+      # Skip building the entire container for build-checking
+      - run: docker build --file Containerfile --target builder .
+
+  build:
+    name: Build and push VNI endpoint container image
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # signs attestations
+    with:
+      output: image
+      push: true
+      file: Containerfile
+      platforms: linux/amd64,linux/arm64
+      build-args: |
+        VERSION={{meta.version}}
+        TIMESTAMP=${{ github.event.head_commit.timestamp }}
+      meta-images: ghcr.io/${{ github.repository_owner }}/vni_service_endpoint
+      meta-tags: |
+        type=match,pattern=v(.*),group=1
+      meta-flavor: latest=false
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
