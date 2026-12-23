@@ -1,15 +1,13 @@
 .PHONY: main.go
 
-TAG ?= 1.2.1
+TAG ?= 1.3
 
 all: main
 
 main: src/main.go
-	buildah build \
-		--layers \
+	podman build \
 		--tag vni_service_endpoint:$(TAG) \
-		--env VERSION="$(TAG)" \
-		--env TIMESTAMP="$$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-		--compress \
+		--build-arg VERSION="$(TAG)" \
+		--build-arg TIMESTAMP="$$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
 		--squash \
 		.
