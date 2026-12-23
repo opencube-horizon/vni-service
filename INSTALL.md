@@ -40,7 +40,8 @@ Make sure to adapt the image url to point to the image of your container registr
 ## Smarter Device Manager Deployment
 
 Applications that want to use Slingshot need to have access to the `/dev/cxi*` device(s). 
-In order to expose these to pods, you can use the Smarter Device Manager [1]. Install via the guide of that tool.
+In order to expose these to pods, you can use the Smarter Device Manager [1]. Install via the guide of that tool. 
+The following assumes the namespace `device-manager` to host the Smarter Device Manager installation.
 
 Next, add the following ConfigMap: 
 
